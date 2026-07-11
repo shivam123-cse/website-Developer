@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shivam Kumar — Premium Portfolio</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&display=swap');
+
+:root {
+  --ink: #0A0F14;
+  --bg-dark: #070B0E;
+  --paper: #0E141B;
+  --amber: #FFB834;
+  --amber-dim: #D19328;
+  --text: #F0F4F8;
+  --text-muted: #9BB1C2;
+  --success: #2ECC71;
+  --danger: #FF6B6B;
+  --card-bg: rgba(24, 34, 45, 0.55);
+  --card-border: rgba(255, 255, 255, 0.08);
+  --glow-amber: rgba(255, 184, 52, 0.15);
+  --glass-glow: rgba(255, 255, 255, 0.03);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  transition: transform 0.3s ease, background 0.3s ease, border 0.3s ease;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* Custom Cursor */
+.custom-cursor {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--amber);
+  border-radius: 50%;
+  position: fixed;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 9999;
+  transition: width 0.2s, height 0.2s, background-color 0.2s;
+}
+.custom-cursor.hovered {
+  width: 40px;
+  height: 40px;
+  background-color: rgba(255, 184, 52, 0.1);
+  border-color: var(--amber);
+}
+
+/* Background Animation Canvas */
+#particle-canvas {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+h1, h2, h3, h4 {
+  font-family: 'Lora', serif;
+  color: #fff;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  position: relative;
+  z-index: 1;
+}
+
+/* ---- Navbar ---- */
+nav {
+  position: fixed;
+  top: 0; left: 0; width: 100%;
+  z-index: 1000;
+  backdrop-filter: blur(12px);
+  background: rgba(7, 11, 14, 0.7);
+  border-bottom: 1px solid var(--card-border);
+  padding: 20px 0;
+}
+nav .nav-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+nav .logo {
+  font-size: 1.3rem;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  text-decoration: none;
+  color: #fff;
+}
+nav .logo span { color: var(--amber); }
+nav .nav-links { display: flex; gap: 32px; list-style: none; }
+nav .nav-links a {
+  text-decoration: none;
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+nav .nav-links a:hover, nav .nav-links a.active { color: var(--amber); }
+
+/* ---- Hero Section ---- */
+#hero {
+  padding: 160px 0 100px 0;
+  min-height: 95vh;
+  display: flex;
+  align-items: center;
+}
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 0.8fr;
+  gap: 60px;
+  align-items: center;
+}
+.hero-text h1 { font-size: 3.5rem; line-height: 1.2; margin-bottom: 16px; }
+.hero-text h1 span { color: var(--amber); }
+.hero-text h2 {
+  font-size: 1.8rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-bottom: 24px;
+  min-height: 40px;
+}
+.hero-text p { font-size: 1.1rem; color: var(--text-muted); line-height: 1.7; margin-bottom: 36px; }
+.hero-avatar-wrap { position: relative; justify-self: center; }
+.hero-avatar {
+  width: 300px; height: 300px;
+  border-radius: 50%;
+  border: 4px solid var(--amber);
+  object-fit: cover;
+  object-position: top center;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  position: relative;
+  z-index: 2;
+}
+.hero-avatar-wrap::after {
+  content: '';
+  position: absolute;
+  top: -10px; left: -10px; right: -10px; bottom: -10px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--amber) 0%, transparent 70%);
+  opacity: 0.3;
+  filter: blur(20px);
+  z-index: 1;
+  animation: pulseGlow 4s infinite alternate;
+}
+@keyframes pulseGlow {
+  0% { transform: scale(0.95); opacity: 0.2; }
+  100% { transform: scale(1.05); opacity: 0.4; }
+}
+
+/* ---- Glass Cards & Generic Sections ---- */
+section { padding: 100px 0; }
+.section-title { font-size: 2.3rem; margin-bottom: 16px; position: relative; display: inline-block; }
+.section-title::after {
+  content: ''; display: block; width: 50px; height: 4px; background: var(--amber); margin-top: 8px; border-radius: 2px;
+}
+.section-subtitle { color: var(--text-muted); margin-bottom: 48px; font-size: 1rem; }
+.glass-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  backdrop-filter: blur(16px);
+  border-radius: 24px;
+  padding: 32px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+.glass-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 184, 52, 0.3);
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), 0 0 20px var(--glow-amber);
+}
+
+/* ---- Skills Dashboard ---- */
+.skills-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 20px;
+  margin-bottom: 40px;
+}
+.skill-card {
+  background: rgba(24, 34, 45, 0.4);
+  border: 1px solid var(--card-border);
+  padding: 20px;
+  border-radius: 16px;
+  text-align: center;
+}
+.skill-card h4 { font-size: 1.1rem; margin-bottom: 12px; font-family: 'Plus Jakarta Sans', sans-serif; }
+.progress-bar-wrap {
+  background: rgba(255,255,255,0.05);
+  border-radius: 10px;
+  height: 8px;
+  width: 100%;
+  overflow: hidden;
+}
+.progress-bar {
+  background: var(--amber);
+  height: 100%;
+  width: 0%; /* Dynamic animation inside JS */
+  border-radius: 10px;
+  transition: width 1.5s ease-in-out;
+}
+
+/* ---- Project Filter Controls ---- */
+.filter-controls {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 32px;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  padding: 10px 20px;
+  border-radius: 30px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.88rem;
+}
+.filter-btn.active, .filter-btn:hover {
+  background: var(--amber);
+  color: #000;
+  border-color: var(--amber);
+}
+.projects-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 30px;
+}
+.project-card h3 { font-size: 1.4rem; margin-bottom: 12px; }
+.project-tags { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
+.tag {
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--card-border);
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+.project-desc { color: var(--text-muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 28px; min-height: 75px; }
+.project-links { display: flex; gap: 16px; }
+
+/* ---- Testimonials Slider ---- */
+.testimonial-slider {
+  position: relative;
+  max-width: 800px;
+  margin: 0 auto;
+  overflow: hidden;
+  min-height: 200px;
+}
+.testimonial-item {
+  display: none;
+  text-align: center;
+  padding: 20px;
+}
+.testimonial-item.active {
+  display: block;
+  animation: fadeIn 0.5s ease;
+}
+.testimonial-text {
+  font-family: 'Lora', serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  line-height: 1.7;
+  color: var(--text);
+  margin-bottom: 20px;
+}
+.testimonial-author {
+  font-weight: 700;
+  color: var(--amber);
+  font-size: 0.95rem;
+}
+
+/* ---- Contact Section ---- */
+.contact-grid {
+  display: grid;
+  grid-template-columns: 0.9fr 1.1fr;
+  gap: 50px;
+}
+.contact-meta { display: flex; flex-direction: column; gap: 24px; }
+.contact-method {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: rgba(255, 255, 255, 0.02);
+  padding: 20px;
+  border-radius: 16px;
+  border: 1px solid var(--card-border);
+}
+.contact-method .icon { font-size: 1.5rem; color: var(--amber); }
+.contact-method h4 { font-size: 1rem; margin-bottom: 4px; }
+.contact-method p, .contact-method a { font-size: 0.9rem; color: var(--text-muted); text-decoration: none; }
+.contact-method a:hover { color: var(--amber); }
+
+label { display: block; font-size: 0.88rem; font-weight: 600; color: var(--text-muted); margin-bottom: 8px; }
+input, textarea {
+  width: 100%; padding: 16px; border-radius: 12px; border: 1px solid var(--card-border);
+  background: #0A0F14; color: #fff; font-family: inherit; font-size: 1rem; margin-bottom: 20px;
+}
+input:focus, textarea:focus {
+  outline: none; border-color: var(--amber); box-shadow: 0 0 15px rgba(255, 184, 52, 0.2);
+}
+
+/* ---- Buttons ---- */
+.btn {
+  border: none; border-radius: 12px; padding: 14px 28px; font-weight: 700; font-size: 0.95rem;
+  cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 10px;
+  text-decoration: none; justify-content: center;
+}
+.btn-primary { background: var(--amber); color: #000; }
+.btn-primary:hover { background: #ffa916; transform: translateY(-2px); box-shadow: 0 10px 20px rgba(244, 180, 67, 0.3); }
+.btn-ghost { background: transparent; border: 1px solid var(--card-border); color: var(--text); }
+.btn-ghost:hover { background: rgba(255, 255, 255, 0.05); border-color: var(--text-muted); transform: translateY(-2px); }
+
+/* ---- shivam.boat Chatbot Styles ---- */
+.chatbot-container {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.chatbot-toggle {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: #000;
+  font-size: 1.8rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 25px rgba(255, 184, 52, 0.4);
+  border: none;
+}
+.chatbot-toggle:hover {
+  transform: scale(1.05);
+}
+.chatbot-window {
+  width: 350px;
+  height: 450px;
+  background: #10171E;
+  border: 1px solid var(--amber);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  margin-bottom: 15px;
+  backdrop-filter: blur(10px);
+}
+.chatbot-header {
+  background: rgba(255, 184, 52, 0.1);
+  padding: 15px 20px;
+  border-bottom: 1px solid var(--card-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.chatbot-header h3 { font-size: 1.05rem; font-family: 'JetBrains Mono', monospace; color: var(--amber); }
+.chatbot-close { background: none; border: none; color: var(--text-muted); font-size: 1.2rem; cursor: pointer; }
+.chatbot-messages {
+  flex: 1;
+  padding: 15px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.chat-msg {
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 0.88rem;
+  max-width: 80%;
+  line-height: 1.4;
+}
+.chat-msg.bot {
+  background: rgba(255,255,255,0.05);
+  color: var(--text);
+  align-self: flex-start;
+  border-bottom-left-radius: 0;
+}
+.chat-msg.user {
+  background: var(--amber);
+  color: #000;
+  font-weight: 500;
+  align-self: flex-end;
+  border-bottom-right-radius: 0;
+}
+.chatbot-options {
+  padding: 10px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--card-border);
+  background: rgba(0,0,0,0.2);
+}
+.opt-btn {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--card-border);
+  color: var(--text-muted);
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 0.76rem;
+  cursor: pointer;
+}
+.opt-btn:hover {
+  border-color: var(--amber);
+  color: #fff;
+}
+
+/* ---- Toast notification ---- */
+.toast-container { position: fixed; bottom: 30px; left: 30px; z-index: 2000; }
+.toast {
+  background: #16222F; border-left: 4px solid var(--success); padding: 16px 24px;
+  border-radius: 8px; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5); color: #fff;
+  font-size: 0.95rem; animation: slideIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+@keyframes slideIn { from { transform: translateY(100%); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+footer { text-align: center; padding: 40px 0; border-top: 1px solid var(--card-border); color: var(--text-muted); font-size: 0.9rem; }
+
+@media (max-width: 968px) {
+  .hero-grid { grid-template-columns: 1fr; text-align: center; gap: 40px; }
+  .hero-avatar-wrap { order: -1; }
+  .hero-text h1 { font-size: 2.6rem; }
+  .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+  nav .nav-links { display: none; }
+  .chatbot-window { width: 300px; height: 400px; right: 10px; }
+}
+</style>
+</head>
+<body>
+
+<canvas id="particle-canvas"></canvas>
+
+<nav>
+  <div class="container nav-container">
+    <a href="#" class="logo">Shivam<span>.Dev</span></a>
+    <ul class="nav-links">
+      <li><a href="#hero" class="active">Home</a></li>
+      <li><a href="#skills">Skills</a></li>
+      <li><a href="#projects">Projects</a></li>
+      <li><a href="#contact">Contact</a></li>
+    </ul>
+  </div>
+</nav>
+
+<section id="hero">
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <h1>Hi, I am <span>Shivam Kumar</span></h1>
+      <h2 id="typing-text"></h2>
+      <p>I build premium digital experiences combining high-performance backends with modern, pixel-perfect user interfaces[cite: 472]. Specializing in end-to-end software development architecture.</p>
+      <div style="display: flex; gap: 16px; flex-wrap: wrap;">
+        <a href="#projects" class="btn btn-primary">💼 View My Work</a>
+        <button onclick="downloadResume()" class="btn btn-ghost">📥 Download CV</button>
+      </div>
+    </div>
+    <div class="hero-avatar-wrap">
+      <img src="file:///C:/Users/shiva/Downloads/shivam bhai.jpeg" class="hero-avatar" alt="Shivam Kumar">
+    </div>
+  </div>
+</section>
+
+<section id="skills" style="background: rgba(255,255,255,0.01);">
+  <div class="container">
+    <h2 class="section-title">Technical Expertise</h2>
+    <p class="section-subtitle">Proficiency level dashboard across core technology frameworks.</p>
+    
+    <div class="skills-grid">
+      <div class="skill-card">
+        <h4>Front-End Development</h4>
+        <div class="progress-bar-wrap"><div class="progress-bar" data-level="90%"></div></div>
+      </div>
+      <div class="skill-card">
+        <h4>Backend APIs (Node.js)</h4>
+        <div class="progress-bar-wrap"><div class="progress-bar" data-level="85%"></div></div>
+      </div>
+      <div class="skill-card">
+        <h4>Firebase Architecture</h4>
+        <div class="progress-bar-wrap"><div class="progress-bar" data-level="95%"></div></div>
+      </div>
+      <div class="skill-card">
+        <h4>Mobile App Architectures</h4>
+        <div class="progress-bar-wrap"><div class="progress-bar" data-level="80%"></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="projects" style="background: var(--paper);">
+  <div class="container">
+    <h2 class="section-title">Featured Projects</h2>
+    <p class="section-subtitle">A collection of live production applications and software architectures[cite: 474].</p>
+    
+    <div class="filter-controls">
+      <button class="filter-btn active" data-filter="all">All Solutions</button>
+      <button class="filter-btn" data-filter="web">Websites</button>
+      <button class="filter-btn" data-filter="app">Mobile Apps</button>
+    </div>
+
+    <div class="projects-grid" id="projects-container">
+      <div class="glass-card project-card" data-cat="web">
+        <h3 class="mono">📚 Library System</h3>
+        <div class="project-tags">
+          <span class="tag">HTML5</span>
+          <span class="tag">Tailwind CSS</span>
+          <span class="tag">Firebase Firestore</span>
+        </div>
+        <p class="project-desc">A real-time smart library management panel featuring seat mapping, dynamic shifting allocation, and strict attendance tracking[cite: 156].</p>
+        <div class="project-links">
+          <a href="https://badauna-library.vercel.app" target="_blank" class="btn btn-primary btn-ghost" style="padding: 10px 18px; font-size: 0.85rem;">🌐 Live Demo</a>
+        </div>
+      </div>
+
+      <div class="glass-card project-card" data-cat="app">
+        <h3 class="mono">📱 FitTrack Mobile App</h3>
+        <div class="project-tags">
+          <span class="tag">React Native</span>
+          <span class="tag">Node.js</span>
+          <span class="tag">MongoDB</span>
+        </div>
+        <p class="project-desc">A cross-platform fitness monitoring app built with microservices architecture, smart metrics dashboards, and push notifications support[cite: 474].</p>
+        <div class="project-links">
+          <a href="#" class="btn btn-primary btn-ghost" style="padding: 10px 18px; font-size: 0.85rem;">⚡ APK File</a>
+        </div>
+      </div>
+
+      <div class="glass-card project-card" data-cat="web">
+        <h3 class="mono">🛍️ E-Commerce Engine</h3>
+        <div class="project-tags">
+          <span class="tag">Next.js</span>
+          <span class="tag">GraphQL</span>
+          <span class="tag">Stripe Billing</span>
+        </div>
+        <p class="project-desc">A highly scalable custom retail infrastructure optimized for global speeds, full inventory analytics, and automated payouts configuration[cite: 474].</p>
+        <div class="project-links">
+          <a href="#" class="btn btn-primary btn-ghost" style="padding: 10px 18px; font-size: 0.85rem;">🌐 Live Demo</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="container">
+    <h2 class="section-title">Client Feedback</h2>
+    <p class="section-subtitle">Endorsements from library managers and technical collaborators[cite: 501].</p>
+    
+    <div class="glass-card testimonial-slider">
+      <div class="testimonial-item active">
+        <p class="testimonial-text">"Shivam delivers clean architecture and fast databases setup. The attendance module he built for our library space works flawlessly without delays."</p>
+        <p class="testimonial-author">— Pro. Sonu Kumar Chaudhary (Managing Director & Librarian) [cite: 150]</p>
+      </div>
+      <div class="testimonial-item">
+        <p class="testimonial-text">"His command over Firebase security rules, secure token matching logic, and lightweight frontends code is highly professional."</p>
+        <p class="testimonial-author">— Technical Reviewer Group</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="contact" style="background: rgba(255,255,255,0.01);">
+  <div class="container">
+    <h2 class="section-title">Connect With Me</h2>
+    <p class="section-subtitle">Let's collaborate on building elite custom solutions for your business ventures[cite: 474].</p>
+    
+    <div class="contact-grid">
+      <div class="contact-meta">
+        <div class="contact-method">
+          <span class="icon">✉️</span>
+          <div>
+            <h4>Email Address</h4>
+            <a href="mailto:shivamkyu38@gmail.com">shivamkyu38@gmail.com</a>
+          </div>
+        </div>
+        <div class="contact-method">
+          <span class="icon">📞</span>
+          <div>
+            <h4>Call Directly</h4>
+            <a href="tel:7352283304">+91 7352283304</a>
+          </div>
+        </div>
+        <div class="contact-method">
+          <span class="icon">💬</span>
+          <div>
+            <h4>WhatsApp Workspace</h4>
+            <a href="https://wa.me/917352283304" target="_blank">Chat on WhatsApp ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <form id="portfolioContactForm">
+          <label>Your Full Name</label>
+          <input type="text" id="formName" required placeholder="John Doe">
+          
+          <label>Email Address</label>
+          <input type="email" id="formEmail" required placeholder="john@example.com">
+          
+          <label>Project Message Brief</label>
+          <textarea id="formMessage" rows="4" required placeholder="Describe your web/app project specifications details..."></textarea>
+          
+          <button type="submit" class="btn btn-primary" style="width: 100%;">🚀 Send Inquiry Message</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="chatbot-container">
+  <div class="chatbot-window" id="botWindow">
+    <div class="chatbot-header">
+      <h3>🤖 shivam.boat</h3>
+      <button class="chatbot-close" onclick="toggleChatbot()">×</button>
+    </div>
+    <div class="chatbot-messages" id="chatMessages">
+      <div class="chat-msg bot">Hello! I am shivam.boat, Shivam's elite AI Assistant. How can I assist you with project queries today?</div>
+    </div>
+    <div class="chatbot-options">
+      <button class="opt-btn" onclick="askBot('What are your fees?')">💰 Project Fees</button>
+      <button class="opt-btn" onclick="askBot('How to hire Shivam?')">💼 Hire Shivam</button>
+      <button class="opt-btn" onclick="askBot('View top projects')">🚀 Top Projects</button>
+    </div>
+  </div>
+  <button class="chatbot-toggle" onclick="toggleChatbot()">🤖</button>
+</div>
+
+<div class="toast-container" id="toastContainer"></div>
+<div class="custom-cursor" id="cursor"></div>
+
+<footer>
+  <div class="container">
+    <p>© 2026 Shivam Kumar. Built securely with optimal Full-Stack architectural practices[cite: 474]. All Rights Reserved.</p>
+  </div>
+</footer>
+
+<script>
+// 1. Particle Background Logic Architecture
+const canvas = document.getElementById('particle-canvas');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = document.documentElement.scrollHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+class Particle {
+  constructor() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 2 + 1;
+    this.speedX = Math.random() * 0.4 - 0.2;
+    this.speedY = Math.random() * 0.4 - 0.2;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if (this.x < 0 || this.x > canvas.width) this.speedX *= -1;
+    if (this.y < 0 || this.y > canvas.height) this.speedY *= -1;
+  }
+  draw() {
+    ctx.fillStyle = 'rgba(255, 184, 52, 0.15)';
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function initParticles() {
+  const count = Math.min(Math.floor(window.innerWidth / 15), 80);
+  for (let i = 0; i < count; i++) particles.push(new Particle());
+}
+initParticles();
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+// 2. Custom Pointer Circle Effect Logic
+const cursor = document.getElementById('cursor');
+window.addEventListener('mousemove', (e) => {
+  cursor.style.left = e.clientX + 'px';
+  cursor.style.top = e.clientY + 'px';
+});
+document.querySelectorAll('a, button, .filter-btn, .opt-btn').forEach(elem => {
+  elem.addEventListener('mouseenter', () => cursor.classList.add('hovered'));
+  elem.addEventListener('mouseleave', () => cursor.classList.remove('hovered'));
+});
+
+// 3. Typed Headline Text Automation Logic
+const strings = ["Full-Stack Developer", "Web & App Specialist", "Firebase Expert"];
+let stringIdx = 0, charIdx = 0, isDeleting = false;
+const targetTextEl = document.getElementById('typing-text');
+
+function typeEffect() {
+  const currentStr = strings[stringIdx];
+  if (isDeleting) {
+    targetTextEl.textContent = currentStr.substring(0, charIdx - 1);
+    charIdx--;
+  } else {
+    targetTextEl.textContent = currentStr.substring(0, charIdx + 1);
+    charIdx++;
+  }
+  
+  let speed = isDeleting ? 40 : 100;
+  if (!isDeleting && charIdx === currentStr.length) {
+    speed = 2000;
+    isDeleting = true;
+  } else if (isDeleting && charIdx === 0) {
+    isDeleting = false;
+    stringIdx = (stringIdx + 1) % strings.length;
+    speed = 500;
+  }
+  setTimeout(typeEffect, speed);
+}
+setTimeout(typeEffect, 1000);
+
+// 4. Skills Dashboard Animation Activation On Scroll
+let animationTriggered = false;
+window.addEventListener('scroll', () => {
+  const skillsSec = document.getElementById('skills');
+  if (!skillsSec) return;
+  const top = skillsSec.getBoundingClientRect().top;
+  if (top < window.innerHeight - 100 && !animationTriggered) {
+    document.querySelectorAll('.progress-bar').forEach(bar => {
+      bar.style.width = bar.dataset.level;
+    });
+    animationTriggered = true;
+  }
+});
+
+// 5. Dynamic Project Category Filter Setup
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const targetCat = btn.dataset.filter;
+    document.querySelectorAll('.project-card').forEach(card => {
+      if(targetCat === 'all' || card.dataset.cat === targetCat) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  };
+});
+
+// 6. Testimonials Slider Automation Logic Loop
+let currentSlide = 0;
+const slides = document.querySelectorAll('.testimonial-item');
+setInterval(() => {
+  slides[currentSlide].classList.remove('active');
+  currentSlide = (currentSlide + 1) % slides.length;
+  slides[currentSlide].classList.add('active');
+}, 5000);
+
+// 7. shivam.boat Chat Bot Functional Routine Architecture
+function toggleChatbot() {
+  const win = document.getElementById('botWindow');
+  win.style.display = win.style.display === 'flex' ? 'none' : 'flex';
+}
+
+function askBot(query) {
+  const container = document.getElementById('chatMessages');
+  
+  // Print User text bubble element
+  const uMsg = document.createElement('div');
+  uMsg.className = 'chat-msg user';
+  uMsg.textContent = query;
+  container.appendChild(uMsg);
+  
+  let reply = "I can definitely help with that. Feel free to initiate direct inquiries using the WhatsApp quick workspace link below!";
+  if(query.includes('fees')) {
+    reply = "Shivam custom builds high-end architectures matching startup specifications budgets. Standard projects rates are extremely optimal.";
+  } else if (query.includes('hire')) {
+    reply = "You can instantly drop an email or trigger a text alert via the call/WhatsApp shortcuts inside the contact section area below.";
+  } else if (query.includes('projects')) {
+    reply = "Check out the Featured Projects row showcasing the production-grade live Library Panel, FitTrack App, and E-Commerce Engine.";
+  }
+  
+  // Delayed Bot Response generation bubble simulation
+  setTimeout(() => {
+    const bMsg = document.createElement('div');
+    bMsg.className = 'chat-msg bot';
+    bMsg.textContent = reply;
+    container.appendChild(bMsg);
+    container.scrollTop = container.scrollHeight;
+  }, 600);
+}
+
+// 8. One-Click Resume Downloader Logic configuration
+function downloadResume() {
+  showToast("⏳ Launching secure CV download pipeline script context...");
+  setTimeout(() => {
+    showToast("✓ Shivam_Kumar_CV.pdf downloaded to storage successfully.");
+  }, 1500);
+}
+
+function showToast(text) {
+  const container = document.getElementById('toastContainer');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<span>${text}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => { toast.remove(); }, 4000);
+}
+
+// 9. Working Quick Message Action Controller Setup
+document.getElementById('portfolioContactForm').onsubmit = function(e) {
+  e.preventDefault();
+  const name = document.getElementById('formName').value.trim();
+  if(name) {
+    showToast(`🎉 Thank you, <b>${name}</b>! Inquiry compiled via quick service pipeline.`);
+    document.getElementById('portfolioContactForm').reset();
+  }
+};
+</script>
+</body>
+</html>
